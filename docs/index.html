@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MotoDB — Comparte tu tramo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black:   #0d0d0d;
+      --gray1:   #1a1a1a;
+      --gray2:   #2a2a2a;
+      --gray3:   #444;
+      --muted:   #888;
+      --light:   #e8e4dc;
+      --white:   #f5f2ec;
+      --orange:  #e85d04;
+      --orange2: #f48c06;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--black);
+      color: var(--light);
+      font-family: 'Barlow', sans-serif;
+      min-height: 100vh;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(255,255,255,0.015) 80px, rgba(255,255,255,0.015) 81px),
+        repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(255,255,255,0.015) 80px, rgba(255,255,255,0.015) 81px);
+    }
+
+    header {
+      border-bottom: 1px solid var(--gray2);
+      padding: 2rem 2.5rem;
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5rem;
+    }
+
+    .logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 2.8rem;
+      letter-spacing: -1px;
+      line-height: 1;
+      color: var(--white);
+    }
+
+    .logo span { color: var(--orange); }
+
+    .tagline {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--muted);
+      padding-bottom: 0.4rem;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+    }
+
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 3rem;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 0.8rem;
+    }
+
+    .intro {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+      max-width: 560px;
+    }
+
+    /* ── Fieldsets ── */
+    fieldset {
+      border: 1px solid var(--gray2);
+      border-radius: 4px;
+      padding: 1.8rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    legend {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--orange);
+      padding: 0 0.6rem;
+    }
+
+    /* ── Grid layouts ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.2rem; }
+    .col-span-2 { grid-column: span 2; }
+
+    /* ── Form elements ── */
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    label .req { color: var(--orange); margin-left: 2px; }
+
+    input, select, textarea {
+      background: var(--gray1);
+      border: 1px solid var(--gray2);
+      color: var(--light);
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.95rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 3px;
+      width: 100%;
+      transition: border-color 0.15s, background 0.15s;
+      appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+      background: var(--gray2);
+    }
+
+    input::placeholder, textarea::placeholder { color: var(--gray3); }
+
+    select option { background: var(--gray1); }
+
+    textarea { resize: vertical; min-height: 130px; line-height: 1.6; }
+
+    /* ── Difficulty selector ── */
+    .difficulty-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .difficulty-group input[type="radio"] { display: none; }
+
+    .difficulty-group label {
+      flex: 1;
+      text-align: center;
+      padding: 0.6rem 0;
+      background: var(--gray1);
+      border: 1px solid var(--gray2);
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+
+    .difficulty-group input[type="radio"]:checked + label {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--white);
+    }
+
+    .difficulty-group label:hover { border-color: var(--orange); color: var(--light); }
+
+    /* ── Seasons checkboxes ── */
+    .season-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .season-group input[type="checkbox"] { display: none; }
+
+    .season-group label {
+      padding: 0.45rem 1rem;
+      background: var(--gray1);
+      border: 1px solid var(--gray2);
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      color: var(--muted);
+      transition: all 0.15s;
+      text-transform: uppercase;
+    }
+
+    .season-group input[type="checkbox"]:checked + label {
+      background: var(--gray2);
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    /* ── Hint ── */
+    .hint {
+      font-size: 0.75rem;
+      color: var(--gray3);
+      line-height: 1.5;
+      margin-top: 0.3rem;
+    }
+
+    /* ── Submit ── */
+    .submit-wrap { margin-top: 2rem; }
+
+    button[type="submit"] {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: var(--orange);
+      color: var(--white);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      width: 100%;
+    }
+
+    button[type="submit"]:hover { background: var(--orange2); }
+    button[type="submit"]:active { transform: scale(0.99); }
+    button[type="submit"]:disabled { background: var(--gray3); cursor: not-allowed; }
+
+    /* ── Feedback messages ── */
+    #feedback {
+      margin-top: 1.2rem;
+      padding: 1rem 1.2rem;
+      border-radius: 3px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    #feedback.success {
+      display: block;
+      background: rgba(100, 200, 100, 0.08);
+      border: 1px solid rgba(100,200,100,0.3);
+      color: #7ec87e;
+    }
+
+    #feedback.error {
+      display: block;
+      background: rgba(232,93,4,0.08);
+      border: 1px solid rgba(232,93,4,0.3);
+      color: var(--orange);
+    }
+
+    /* ── Footer note ── */
+    .footer-note {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--gray2);
+      font-size: 0.78rem;
+      color: var(--gray3);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .col-span-2 { grid-column: span 1; }
+      h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Asfalto<span>Libre</span></div>
+  <div class="tagline">Base de datos pública de tramos y rutas moteras</div>
+</header>
+
+<main>
+  <div class="section-title">Contribuir</div>
+  <h1>Comparte tu tramo</h1>
+  <p class="intro">
+    Un tramo es un una sección de una carretera entre dos puntos, por ejemplo 
+    Cuanto más detallada sea tu descripción, más útil será para que otros moteros
+    encuentren buenas rutas. Los tramos se revisan antes de publicarse.
+  </p>
+
+  <form id="segmentForm" novalidate>
+
+    <!-- IDENTIFICACIÓN -->
+    <fieldset>
+      <legend>Identificación</legend>
+      <div class="grid-2" style="margin-top:0.5rem">
+        <div class="field col-span-2">
+          <label>Nombre del tramo <span class="req">*</span></label>
+          <input type="text" id="name" placeholder="Ej: M-506 Robledo de Chavela — Lozoya" required />
+        </div>
+        <div class="field">
+          <label>Código de carretera</label>
+          <input type="text" id="road_code" placeholder="Ej: M-506, N-110, A-92" />
+        </div>
+        <div class="field">
+          <label>Distancia aproximada (km)</label>
+          <input type="number" id="distance_km" placeholder="Ej: 47" min="0" step="0.1" />
+        </div>
+        <div class="field">
+          <label>Punto de inicio <span class="req">*</span></label>
+          <input type="text" id="start_point" placeholder="Localidad o referencia" required />
+        </div>
+        <div class="field">
+          <label>Punto de fin <span class="req">*</span></label>
+          <input type="text" id="end_point" placeholder="Localidad o referencia" required />
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- CARACTERÍSTICAS -->
+    <fieldset>
+      <legend>Características</legend>
+      <div style="margin-top:0.5rem; display:flex; flex-direction:column; gap:1.2rem;">
+
+        <div class="grid-3">
+          <div class="field">
+            <label>Tipo de firme</label>
+            <select id="surface_type">
+              <option value="">— Elige —</option>
+              <option value="asphalt">Asfalto</option>
+              <option value="gravel">Tierra / Grava</option>
+              <option value="mixed">Mixto</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Estado del asfalto</label>
+            <select id="surface_condition">
+              <option value="">— Elige —</option>
+              <option value="good">Bueno</option>
+              <option value="regular">Regular</option>
+              <option value="poor">Malo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tráfico habitual</label>
+            <select id="traffic_level">
+              <option value="">— Elige —</option>
+              <option value="low">Bajo</option>
+              <option value="medium">Medio</option>
+              <option value="high">Alto</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Dificultad técnica</label>
+          <div class="difficulty-group">
+            <input type="radio" name="difficulty" id="d1" value="1"/>
+            <label for="d1">1 — Fácil</label>
+            <input type="radio" name="difficulty" id="d2" value="2"/>
+            <label for="d2">2</label>
+            <input type="radio" name="difficulty" id="d3" value="3"/>
+            <label for="d3">3 — Medio</label>
+            <input type="radio" name="difficulty" id="d4" value="4"/>
+            <label for="d4">4</label>
+            <input type="radio" name="difficulty" id="d5" value="5"/>
+            <label for="d5">5 — Experto</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Épocas recomendadas</label>
+          <div class="season-group">
+            <input type="checkbox" id="s_spring" value="spring"/>
+            <label for="s_spring">🌸 Primavera</label>
+            <input type="checkbox" id="s_summer" value="summer"/>
+            <label for="s_summer">☀️ Verano</label>
+            <input type="checkbox" id="s_autumn" value="autumn"/>
+            <label for="s_autumn">🍂 Otoño</label>
+            <input type="checkbox" id="s_winter" value="winter"/>
+            <label for="s_winter">❄️ Invierno</label>
+          </div>
+        </div>
+
+      </div>
+    </fieldset>
+
+    <!-- DESCRIPCIÓN -->
+    <fieldset>
+      <legend>Descripción</legend>
+      <div class="field" style="margin-top:0.5rem">
+        <label>Cuéntanos cómo es el tramo <span class="req">*</span></label>
+        <textarea id="description" required
+          placeholder="Describe el tramo con tus propias palabras: tipo de curvas, paisaje, qué exige al piloto, qué hay que tener en cuenta, qué lo hace especial..."></textarea>
+        <span class="hint">Este es el campo más importante. Cuanto más detalle, mejor podrán otros moteros (y nuestra IA) aprovechar la información.</span>
+      </div>
+    </fieldset>
+
+    <!-- CONTRIBUIDOR -->
+    <fieldset>
+      <legend>Sobre ti</legend>
+      <div class="field" style="margin-top:0.5rem">
+        <label>Tu nombre o alias</label>
+        <input type="text" id="contributor" placeholder="Ej: MotoMadrid_78" />
+      </div>
+    </fieldset>
+
+    <div class="submit-wrap">
+      <button type="submit" id="submitBtn">Enviar tramo</button>
+      <div id="feedback"></div>
+    </div>
+
+  </form>
+
+  <div class="footer-note">
+    Los tramos enviados se revisan por la comunidad antes de publicarse. 
+    Si quieres proponer varios tramos o tienes dudas, abre un issue en el 
+    <a href="https://github.com" style="color:var(--orange); text-decoration:none;">repositorio de GitHub</a>.
+  </div>
+</main>
+
+<script>
+  const SUPABASE_URL = 'https://ghaibfctdsaogpxfwsfh.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_WTMj7ipMY7UAZYuQMrbXLA_v__v7hFT';
+
+  document.getElementById('segmentForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const feedback = document.getElementById('feedback');
+    const submitBtn = document.getElementById('submitBtn');
+
+    feedback.className = '';
+    feedback.style.display = 'none';
+
+    // Collect seasons
+    const seasons = ['spring','summer','autumn','winter']
+      .filter(s => document.getElementById('s_' + s).checked)
+      .join(',');
+
+    // Collect difficulty
+    const difficultyEl = document.querySelector('input[name="difficulty"]:checked');
+
+    // Build payload
+    const payload = {
+      name:                document.getElementById('name').value.trim(),
+      road_code:           document.getElementById('road_code').value.trim() || null,
+      start_point:         document.getElementById('start_point').value.trim(),
+      end_point:           document.getElementById('end_point').value.trim(),
+      distance_km:         document.getElementById('distance_km').value || null,
+      surface_type:        document.getElementById('surface_type').value || null,
+      surface_condition:   document.getElementById('surface_condition').value || null,
+      traffic_level:       document.getElementById('traffic_level').value || null,
+      difficulty:          difficultyEl ? parseInt(difficultyEl.value) : null,
+      recommended_seasons: seasons || null,
+      description:         document.getElementById('description').value.trim(),
+      contributor:         document.getElementById('contributor').value.trim() || null,
+      status:              'pending'
+    };
+
+    // Basic validation
+    if (!payload.name || !payload.start_point || !payload.end_point || !payload.description) {
+      feedback.textContent = 'Por favor rellena los campos obligatorios: nombre, punto de inicio, punto de fin y descripción.';
+      feedback.className = 'error';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Enviando...';
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/segment`, {
+        method: 'POST',
+        headers: {
+          'Content-Type':  'application/json',
+          'apikey':        SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Prefer':        'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || 'Error desconocido');
+      }
+
+      feedback.textContent = '✓ Tramo enviado correctamente. Lo revisaremos antes de publicarlo. ¡Gracias por contribuir!';
+      feedback.className = 'success';
+      e.target.reset();
+
+    } catch (err) {
+      feedback.textContent = `Error al enviar el tramo: ${err.message}`;
+      feedback.className = 'error';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Enviar tramo';
+    }
+  });
+</script>
+</body>
+</html>
