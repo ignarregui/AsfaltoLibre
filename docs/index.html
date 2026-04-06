@@ -314,6 +314,14 @@
           <input type="number" id="distance_km" placeholder="Ej: 47" min="0" step="0.1" />
         </div>
         <div class="field">
+          <label>Km de inicio</label>
+          <input type="number" id="start_km" placeholder="Ej: 0" min="0" step="0.1" />
+        </div>
+        <div class="field">
+          <label>Km de fin</label>
+          <input type="number" id="end_km" placeholder="Ej: 47" min="0" step="0.1" />
+        </div>
+        <div class="field">
           <label>Punto de inicio <span class="req">*</span></label>
           <input type="text" id="start_point" placeholder="Localidad o referencia" required />
         </div>
@@ -410,6 +418,7 @@
         <label>Tu nombre o alias</label>
         <input type="text" id="contributor" placeholder="Ej: MotoMadrid_78" />
       </div>
+      <input type="hidden" id="data_source" value="formulario" />
     </fieldset>
 
     <div class="submit-wrap">
@@ -427,8 +436,8 @@
 </main>
 
 <script>
-  const SUPABASE_URL = 'https://ghaibfctdsaogpxfwsfh.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_WTMj7ipMY7UAZYuQMrbXLA_v__v7hFT';
+  const SUPABASE_URL = process.env.SUPABASE_URL ;
+  const SUPABASE_KEY = process.env.SUPABASE_KEY ;
 
   document.getElementById('segmentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -454,6 +463,8 @@
       start_point:         document.getElementById('start_point').value.trim(),
       end_point:           document.getElementById('end_point').value.trim(),
       distance_km:         document.getElementById('distance_km').value || null,
+      start_km:            document.getElementById('start_km').value || null,
+      end_km:              document.getElementById('end_km').value || null,
       surface_type:        document.getElementById('surface_type').value || null,
       surface_condition:   document.getElementById('surface_condition').value || null,
       traffic_level:       document.getElementById('traffic_level').value || null,
@@ -461,6 +472,7 @@
       recommended_seasons: seasons || null,
       description:         document.getElementById('description').value.trim(),
       contributor:         document.getElementById('contributor').value.trim() || null,
+      data_source:         document.getElementById('data_source').value,
       status:              'pending'
     };
 
